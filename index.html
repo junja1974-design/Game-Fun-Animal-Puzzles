@@ -1,0 +1,1491 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Весёлые пазлы с животными</title>
+  <style>
+    :root {
+      --bg: #f6fbff;
+      --card: #ffffff;
+      --primary: #ff7f50;
+      --secondary: #6ecbff;
+      --accent: #8ee58e;
+      --text: #2f3b4a;
+      --shadow: 0 8px 24px rgba(47, 59, 74, 0.15);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 10%, #fff7b1 0, transparent 35%),
+        radial-gradient(circle at 80% 20%, #d0f2ff 0, transparent 40%),
+        linear-gradient(180deg, #f8fdff, #e8f6ff);
+      padding: 12px;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .start-screen {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .start-title {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(30px, 5vw, 46px);
+      color: #ff4e7d;
+    }
+
+    .start-subtitle {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(18px, 3vw, 26px);
+      color: #48617a;
+      font-weight: 800;
+    }
+
+    .animal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .animal-card {
+      border: 3px solid #d6ecff;
+      border-radius: 16px;
+      padding: 10px 6px;
+      text-align: center;
+      background: #f7fcff;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .animal-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .animal-card.active {
+      border-color: #ff8a65;
+      box-shadow: 0 8px 18px rgba(255, 138, 101, 0.25);
+      background: #fff9f5;
+    }
+
+    .animal-emoji {
+      display: block;
+      font-size: 44px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .animal-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #445a70;
+    }
+
+    .start-actions {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .top-panel,
+    .game-panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .top-panel {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .title {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(24px, 4.4vw, 42px);
+      color: #ff5d7a;
+      text-shadow: 0 2px 0 #fff;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .control {
+      background: #f8fcff;
+      border: 2px solid #dcefff;
+      border-radius: 14px;
+      padding: 8px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .control label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #556;
+      text-align: center;
+    }
+
+    select,
+    button {
+      font: inherit;
+      border: none;
+      border-radius: 12px;
+      min-height: 48px;
+      padding: 0 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    select {
+      background: #fff;
+      border: 2px solid #d5ecff;
+      color: #2f3b4a;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    button {
+      color: #fff;
+      background: linear-gradient(180deg, #ff8a65, #ff6b4a);
+      box-shadow: 0 5px 0 #df5636;
+      transition: transform 0.15s ease;
+      font-size: 18px;
+    }
+
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 #df5636;
+    }
+
+    .secondary-btn {
+      background: linear-gradient(180deg, #79ceff, #4eb2ff);
+      box-shadow: 0 5px 0 #308dd3;
+    }
+
+    .game-panel {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .sparkle {
+      display: inline-block;
+      animation: twinkle 1.2s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: rotate(-8deg) scale(1); }
+      50% { transform: rotate(8deg) scale(1.1); }
+    }
+
+    .boards {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr;
+    }
+
+    .zone-title {
+      margin: 0 0 6px;
+      text-align: center;
+      font-size: 20px;
+      color: #4c637a;
+    }
+
+    .board-wrap,
+    .tray-wrap {
+      background: #f3fbff;
+      border: 3px dashed #b8e1ff;
+      border-radius: 16px;
+      padding: 10px;
+    }
+
+    #board,
+    #tray {
+      width: 100%;
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #board {
+      background: #e9f6ff;
+      aspect-ratio: 1 / 1;
+      max-width: min(88vw, 560px);
+      margin: 0 auto;
+      border: 2px solid #d0e9ff;
+    }
+
+    #tray {
+      min-height: 180px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #fcffff,
+        #fcffff 10px,
+        #f2fbff 10px,
+        #f2fbff 20px
+      );
+    }
+
+    .slot {
+      position: absolute;
+      border: none;
+      background: transparent;
+      border-radius: 0;
+    }
+
+    .piece {
+      position: absolute;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+      touch-action: none;
+      transition: transform 0.12s ease, left 0.24s ease, top 0.24s ease;
+      z-index: 5;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      filter: drop-shadow(0 1px 2px rgba(29, 56, 83, 0.22));
+    }
+
+    .piece.dragging {
+      transform: scale(1.08) rotate(1.2deg);
+      z-index: 20;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.26);
+      transition: none;
+    }
+
+    .piece.locked {
+      cursor: default;
+      filter: drop-shadow(0 4px 9px rgba(24, 64, 96, 0.34));
+    }
+
+    .piece.misplaced {
+      filter: drop-shadow(0 3px 7px rgba(24, 64, 96, 0.26));
+    }
+
+    .win-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(27, 58, 87, 0.55);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 30;
+      padding: 16px;
+    }
+
+    .win-overlay.show {
+      display: flex;
+    }
+
+    .win-card {
+      width: min(92vw, 520px);
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      animation: pop 0.45s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .win-card h2 {
+      margin: 8px 0 12px;
+      color: #ff4d80;
+      font-size: clamp(28px, 5vw, 40px);
+    }
+
+    .confetti {
+      font-size: 32px;
+      margin-bottom: 6px;
+      animation: bounce 1.2s ease infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 16px;
+      color: #4f6378;
+      font-weight: 700;
+    }
+
+    .grand-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.22), rgba(15, 35, 60, 0.88));
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .grand-overlay.show {
+      display: flex;
+    }
+
+    .grand-card {
+      width: min(92vw, 560px);
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 14px 34px rgba(14, 30, 52, 0.35);
+      animation: pop 0.5s ease;
+    }
+
+    .grand-card h2 {
+      margin: 8px 0 10px;
+      color: #ff4f82;
+      font-size: clamp(28px, 5vw, 42px);
+    }
+
+    .firework-stage {
+      position: relative;
+      width: min(78vw, 320px);
+      height: min(78vw, 320px);
+      margin: 0 auto 10px;
+      border-radius: 22px;
+      background: radial-gradient(circle, rgba(255,255,255,0.68), rgba(255,255,255,0.2) 55%, rgba(255,255,255,0) 80%);
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.35), 0 8px 20px rgba(16, 40, 66, 0.25);
+    }
+
+    .firework-gif {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      animation: fireworkPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes fireworkPulse {
+      0%, 100% { transform: scale(1); filter: saturate(1.02) brightness(0.98); }
+      50% { transform: scale(1.03); filter: saturate(1.14) brightness(1.08); }
+    }
+
+    @media (min-width: 860px) {
+      .boards {
+        grid-template-columns: minmax(320px, 560px) 1fr;
+        align-items: start;
+      }
+      #tray {
+        min-height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="startScreen" class="start-screen">
+    <h1 class="start-title">Весёлые пазлы с животными</h1>
+    <p class="start-subtitle">Выбери животное и начинай играть</p>
+    <div id="startAnimalGrid" class="animal-grid"></div>
+    <div class="start-actions">
+      <div class="control">
+        <label for="startDifficultySelect">Сложность</label>
+        <select id="startDifficultySelect">
+          <option value="4">Легко (4 части)</option>
+          <option value="6">Средне (6 частей)</option>
+          <option value="9">Сложно (9 частей)</option>
+        </select>
+      </div>
+      <button id="startGameBtn" type="button">Начать игру</button>
+    </div>
+  </section>
+
+  <main id="appRoot" class="app hidden">
+    <section class="top-panel">
+      <h1 class="title">Весёлые пазлы с животными</h1>
+      <div class="controls">
+        <div class="control">
+          <label for="animalSelect">Животное</label>
+          <select id="animalSelect"></select>
+        </div>
+        <div class="control">
+          <label for="difficultySelect">Сложность</label>
+          <select id="difficultySelect">
+            <option value="4">Легко (4 части)</option>
+            <option value="6">Средне (6 частей)</option>
+            <option value="9">Сложно (9 частей)</option>
+          </select>
+        </div>
+        <button id="newGameBtn" type="button">Новая игра</button>
+        <button id="changeAnimalBtn" type="button" class="secondary-btn">Сменить животное</button>
+      </div>
+    </section>
+
+    <section class="game-panel">
+      <div class="status-row">
+        <div id="statusText"><span class="sparkle">✨</span> Собери картинку!</div>
+        <div id="progressText">Собрано: 0 / 0</div>
+      </div>
+
+      <div class="boards">
+        <div class="board-wrap">
+          <h2 class="zone-title">Игровое поле</h2>
+          <div id="board" aria-label="Поле пазла"></div>
+        </div>
+        <div class="tray-wrap">
+          <h2 class="zone-title">Детали пазла</h2>
+          <div id="tray" aria-label="Область деталей"></div>
+        </div>
+      </div>
+      <p class="hint">Перетаскивай детали мышкой или пальцем</p>
+    </section>
+  </main>
+
+  <section id="winOverlay" class="win-overlay" aria-live="polite">
+    <div class="win-card">
+      <div class="confetti">🎉 ⭐ 🐾 ⭐ 🎉</div>
+      <h2>Молодец! Ты собрал картинку!</h2>
+      <button id="playAgainBtn" type="button">Играть дальше</button>
+    </div>
+  </section>
+
+  <section id="grandOverlay" class="grand-overlay" aria-live="polite">
+    <div class="grand-card">
+      <div class="firework-stage" aria-hidden="true">
+        <img class="firework-gif" src="assets/animals/salut.gif" alt="Праздничный салют" />
+      </div>
+      <h2>Супер! Ты собрал все 5 пазлов!</h2>
+      <button id="grandContinueBtn" type="button">Играть дальше</button>
+    </div>
+  </section>
+
+  <script>
+    const PUZZLE_SAVE_KEY = "animal_puzzle_progress_v2";
+
+    const animals = [
+      {
+        id: "cat",
+        name: "Кошечка",
+        emoji: "🐱",
+        sound: [660, 760, 620],
+        poses: [
+          { id: "main", image: "assets/animals/cat.png" }
+        ]
+      },
+      {
+        id: "dog",
+        name: "Собачка",
+        emoji: "🐶",
+        sound: [440, 520, 480],
+        poses: [
+          { id: "main", image: "assets/animals/dog.png" }
+        ]
+      },
+      {
+        id: "cow",
+        name: "Коровка",
+        emoji: "🐮",
+        sound: [260, 220, 180],
+        poses: [
+          { id: "main", image: "assets/animals/cow.png" }
+        ]
+      },
+      {
+        id: "horse",
+        name: "Лошадка",
+        emoji: "🐴",
+        sound: [500, 620, 560],
+        poses: [
+          { id: "main", image: "assets/animals/horse.png" }
+        ]
+      },
+      {
+        id: "goat",
+        name: "Коза",
+        emoji: "🐐",
+        sound: [720, 840, 760],
+        poses: [
+          { id: "main", image: "assets/animals/goat.png" }
+        ]
+      }
+    ];
+
+    const layouts = {
+      4: { rows: 2, cols: 2 },
+      6: { rows: 2, cols: 3 },
+      9: { rows: 3, cols: 3 }
+    };
+
+    const state = {
+      currentAnimal: animals[0],
+      difficulty: 4,
+      pieceCount: 4,
+      rows: 2,
+      cols: 2,
+      pieceW: 0,
+      pieceH: 0,
+      tabSize: 0,
+      pieceOuterW: 0,
+      pieceOuterH: 0,
+      pieceShapes: [],
+      slots: [],
+      pieces: [],
+      activePiece: null,
+      offsetX: 0,
+      offsetY: 0,
+      solvedCount: 0,
+      started: false,
+      currentPoseId: "main",
+      currentImage: "",
+      completedAnimals: []
+    };
+
+    const startScreenEl = document.getElementById("startScreen");
+    const appRootEl = document.getElementById("appRoot");
+    const startAnimalGridEl = document.getElementById("startAnimalGrid");
+    const startDifficultySelectEl = document.getElementById("startDifficultySelect");
+    const startGameBtnEl = document.getElementById("startGameBtn");
+    const boardEl = document.getElementById("board");
+    const trayEl = document.getElementById("tray");
+    const statusTextEl = document.getElementById("statusText");
+    const progressTextEl = document.getElementById("progressText");
+    const animalSelectEl = document.getElementById("animalSelect");
+    const difficultySelectEl = document.getElementById("difficultySelect");
+    const newGameBtn = document.getElementById("newGameBtn");
+    const changeAnimalBtn = document.getElementById("changeAnimalBtn");
+    const winOverlay = document.getElementById("winOverlay");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+    const grandOverlay = document.getElementById("grandOverlay");
+    const grandContinueBtn = document.getElementById("grandContinueBtn");
+
+    init();
+
+    function init() {
+      fillAnimalSelect();
+      renderStartAnimalCards();
+      restoreProgress();
+      addEventListeners();
+      updateStartSelectionUI();
+      if (state.started) {
+        startGameFromStartScreen();
+      }
+    }
+
+    function fillAnimalSelect() {
+      animalSelectEl.innerHTML = "";
+      for (const animal of animals) {
+        const option = document.createElement("option");
+        option.value = animal.id;
+        option.textContent = `${animal.emoji} ${animal.name}`;
+        animalSelectEl.appendChild(option);
+      }
+    }
+
+    function renderStartAnimalCards() {
+      startAnimalGridEl.innerHTML = "";
+      for (const animal of animals) {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "animal-card";
+        card.dataset.animalId = animal.id;
+        card.innerHTML = `<span class="animal-emoji">${animal.emoji}</span><span class="animal-name">${animal.name}</span>`;
+        card.addEventListener("click", () => {
+          setActiveAnimalOnStart(animal.id);
+          animalSelectEl.value = animal.id;
+          saveProgress();
+        });
+        startAnimalGridEl.appendChild(card);
+      }
+    }
+
+    function updateStartSelectionUI() {
+      setActiveAnimalOnStart(state.currentAnimal.id);
+      startDifficultySelectEl.value = String(state.difficulty);
+      difficultySelectEl.value = String(state.difficulty);
+      animalSelectEl.value = state.currentAnimal.id;
+    }
+
+    function setActiveAnimalOnStart(animalId) {
+      const found = animals.find(a => a.id === animalId);
+      if (!found) return;
+      state.currentAnimal = found;
+      Array.from(startAnimalGridEl.children).forEach(el => {
+        el.classList.toggle("active", el.dataset.animalId === animalId);
+      });
+    }
+
+    function addEventListeners() {
+      startGameBtnEl.addEventListener("click", startGameFromStartScreen);
+      newGameBtn.addEventListener("click", () => buildPuzzle(false, true));
+      changeAnimalBtn.addEventListener("click", nextAnimal);
+
+      animalSelectEl.addEventListener("change", () => {
+        setActiveAnimalOnStart(animalSelectEl.value);
+        saveProgress();
+        if (state.started) {
+          buildPuzzle(false, true);
+        }
+      });
+
+      difficultySelectEl.addEventListener("change", () => {
+        state.difficulty = Number(difficultySelectEl.value);
+        startDifficultySelectEl.value = String(state.difficulty);
+        saveProgress();
+        if (state.started) {
+          buildPuzzle(false, false);
+        }
+      });
+
+      startDifficultySelectEl.addEventListener("change", () => {
+        state.difficulty = Number(startDifficultySelectEl.value);
+        difficultySelectEl.value = String(state.difficulty);
+        saveProgress();
+      });
+
+      window.addEventListener("resize", () => {
+        if (!state.started) return;
+        const wasSolved = state.solvedCount === state.pieceCount && state.pieceCount > 0;
+        buildPuzzle(wasSolved, false);
+      });
+
+      playAgainBtn.addEventListener("click", () => {
+        winOverlay.classList.remove("show");
+        nextAnimal();
+      });
+
+      grandContinueBtn.addEventListener("click", () => {
+        grandOverlay.classList.remove("show");
+        state.completedAnimals = [];
+        saveProgress();
+        nextAnimal();
+      });
+    }
+
+    function startGameFromStartScreen() {
+      state.started = true;
+      appRootEl.classList.remove("hidden");
+      startScreenEl.classList.add("hidden");
+      updateStartSelectionUI();
+      saveProgress();
+      requestAnimationFrame(() => buildPuzzle(true, false));
+    }
+
+    function nextAnimal() {
+      const idx = animals.findIndex(a => a.id === state.currentAnimal.id);
+      const next = animals[(idx + 1) % animals.length];
+      setActiveAnimalOnStart(next.id);
+      updateStartSelectionUI();
+      saveProgress();
+      if (state.started) {
+        buildPuzzle(false, true);
+      }
+    }
+
+    function buildPuzzle(tryRestoreCurrentState, randomizePose = false) {
+      winOverlay.classList.remove("show");
+      grandOverlay.classList.remove("show");
+      boardEl.innerHTML = "";
+      trayEl.innerHTML = "";
+      state.pieces = [];
+      state.solvedCount = 0;
+
+      const layout = layouts[state.difficulty] || layouts[4];
+      state.rows = layout.rows;
+      state.cols = layout.cols;
+      state.pieceCount = state.rows * state.cols;
+
+      const boardSize = Math.min(
+        boardEl.clientWidth || 360,
+        Math.max(280, window.innerHeight * 0.55)
+      );
+      boardEl.style.width = boardSize + "px";
+      boardEl.style.height = boardSize + "px";
+
+      const rect = boardEl.getBoundingClientRect();
+      state.pieceW = Math.floor(rect.width / state.cols);
+      state.pieceH = Math.floor(rect.height / state.rows);
+      state.tabSize = Math.max(12, Math.round(Math.min(state.pieceW, state.pieceH) * 0.18));
+      state.pieceOuterW = state.pieceW + state.tabSize * 2;
+      state.pieceOuterH = state.pieceH + state.tabSize * 2;
+      state.pieceShapes = generatePieceShapes();
+
+      const slots = createSlots();
+      state.slots = slots;
+      const saved = tryRestoreCurrentState ? readSavedGameState() : null;
+      const restoreAllowed = saved
+        && saved.animalId === state.currentAnimal.id
+        && saved.difficulty === state.difficulty
+        && saved.started
+        && Array.isArray(saved.pieces)
+        && saved.pieces.length === state.pieceCount;
+
+      if (restoreAllowed && !randomizePose && hasPose(state.currentAnimal, saved.poseId)) {
+        state.currentPoseId = saved.poseId;
+      } else if (randomizePose || !hasPose(state.currentAnimal, state.currentPoseId)) {
+        state.currentPoseId = getRandomPoseId(state.currentAnimal);
+      }
+      state.currentImage = getPoseImage(state.currentAnimal, state.currentPoseId);
+
+      const order = [...Array(state.pieceCount).keys()];
+      shuffle(order);
+
+      for (let i = 0; i < state.pieceCount; i++) {
+        const pieceIndex = order[i];
+        const piece = createPiece(pieceIndex, slots[pieceIndex], state.pieceShapes[pieceIndex]);
+        state.pieces.push(piece);
+      }
+
+      if (restoreAllowed) {
+        restorePieces(saved);
+      } else {
+        placePiecesInTray();
+      }
+
+      updateStatus();
+      saveProgress();
+    }
+
+    function createSlots() {
+      const slots = [];
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const i = r * state.cols + c;
+          const slot = document.createElement("div");
+          slot.className = "slot";
+          slot.style.width = state.pieceW + "px";
+          slot.style.height = state.pieceH + "px";
+          slot.style.left = c * state.pieceW + "px";
+          slot.style.top = r * state.pieceH + "px";
+          boardEl.appendChild(slot);
+
+          slots.push({
+            id: i,
+            x: c * state.pieceW,
+            y: r * state.pieceH
+          });
+        }
+      }
+      return slots;
+    }
+
+    function createPiece(index, targetSlot, shape) {
+      const piece = document.createElement("div");
+      piece.className = "piece";
+      piece.dataset.index = String(index);
+      piece.dataset.locked = "false";
+
+      piece.style.width = state.pieceOuterW + "px";
+      piece.style.height = state.pieceOuterH + "px";
+      applyPieceVisual(piece, targetSlot, shape, false);
+
+      piece.addEventListener("pointerdown", onPointerDown);
+      piece.addEventListener("pointermove", onPointerMove);
+      piece.addEventListener("pointerup", onPointerUp);
+      piece.addEventListener("pointercancel", onPointerUp);
+
+      trayEl.appendChild(piece);
+
+      return {
+        id: index,
+        el: piece,
+        target: targetSlot,
+        locked: false,
+        shape,
+        snappedSlotId: null
+      };
+    }
+
+    function placePiecesInTray() {
+      const trayRect = trayEl.getBoundingClientRect();
+      const cols = Math.max(2, Math.floor(trayRect.width / (state.pieceOuterW + 12)));
+      const gap = 8;
+
+      state.pieces.forEach((piece, idx) => {
+        const r = Math.floor(idx / cols);
+        const c = idx % cols;
+        setPiecePosition(piece, c * (state.pieceOuterW + gap) + gap, r * (state.pieceOuterH + gap) + gap);
+      });
+
+      const rowsNeeded = Math.ceil(state.pieces.length / cols);
+      trayEl.style.minHeight = (rowsNeeded * (state.pieceOuterH + gap) + 16) + "px";
+    }
+
+    function onPointerDown(e) {
+      const pieceEl = e.currentTarget;
+      const piece = state.pieces.find(p => p.el === pieceEl);
+      if (!piece || piece.locked) return;
+
+      unlockAudioContext();
+      pieceEl.setPointerCapture(e.pointerId);
+      state.activePiece = piece;
+      pieceEl.classList.add("dragging");
+      pieceEl.classList.remove("misplaced");
+      piece.snappedSlotId = null;
+
+      const left = parseFloat(pieceEl.style.left) || 0;
+      const top = parseFloat(pieceEl.style.top) || 0;
+      state.offsetX = e.clientX - left;
+      state.offsetY = e.clientY - top;
+    }
+
+    function onPointerMove(e) {
+      if (!state.activePiece) return;
+      const piece = state.activePiece;
+      if (piece.locked) return;
+
+      const x = e.clientX - state.offsetX;
+      const y = e.clientY - state.offsetY;
+      setPiecePosition(piece, x, y);
+    }
+
+    function onPointerUp(e) {
+      if (!state.activePiece) return;
+      const piece = state.activePiece;
+      piece.el.classList.remove("dragging");
+      piece.el.releasePointerCapture(e.pointerId);
+
+      const snapped = trySnapPiece(piece);
+      if (!snapped) {
+        keepInsideView(piece);
+      }
+      state.activePiece = null;
+      saveProgress();
+    }
+
+    function trySnapPiece(piece) {
+      const pieceRect = piece.el.getBoundingClientRect();
+      const boardRect = boardEl.getBoundingClientRect();
+
+      const pieceCenterX = pieceRect.left + state.tabSize + state.pieceW / 2;
+      const pieceCenterY = pieceRect.top + state.tabSize + state.pieceH / 2;
+      const slotCenterX = boardRect.left + piece.target.x + state.pieceW / 2;
+      const slotCenterY = boardRect.top + piece.target.y + state.pieceH / 2;
+
+      const dist = Math.hypot(pieceCenterX - slotCenterX, pieceCenterY - slotCenterY);
+      const threshold = Math.min(state.pieceW, state.pieceH) * 0.45;
+
+      if (dist <= threshold) {
+        lockPiece(piece);
+        return true;
+      }
+      return trySnapToAnyAvailableSlot(piece, pieceCenterX, pieceCenterY, boardRect, threshold);
+    }
+
+    function lockPiece(piece) {
+      piece.locked = true;
+      piece.el.dataset.locked = "true";
+      piece.el.classList.add("locked");
+      piece.el.classList.remove("misplaced");
+      boardEl.appendChild(piece.el);
+      setPiecePosition(piece, piece.target.x - state.tabSize, piece.target.y - state.tabSize);
+      piece.el.style.zIndex = "2";
+      applyPieceVisual(piece.el, piece.target, piece.shape, true);
+      piece.snappedSlotId = piece.target.id;
+      state.solvedCount += 1;
+      playSuccessSound();
+      updateStatus();
+
+      if (state.solvedCount === state.pieceCount) {
+        onPuzzleCompleted();
+      }
+    }
+
+    function onPuzzleCompleted() {
+      statusTextEl.innerHTML = `<span class="sparkle">🌟</span> Ура! ${state.currentAnimal.name} собран!`;
+      playCompleteSound();
+      playAnimalSound(state.currentAnimal.sound);
+      const completedAll = registerAnimalCompletion(state.currentAnimal.id);
+
+      setTimeout(() => {
+        if (completedAll) {
+          playGrandFanfare();
+          grandOverlay.classList.add("show");
+        } else {
+          winOverlay.classList.add("show");
+        }
+      }, 350);
+
+      saveProgress(true);
+    }
+
+    function keepInsideView(piece) {
+      const maxX = window.innerWidth - state.pieceOuterW - 6;
+      const maxY = window.innerHeight - state.pieceOuterH - 6;
+      const x = clamp(parseFloat(piece.el.style.left) || 0, 4, Math.max(4, maxX));
+      const y = clamp(parseFloat(piece.el.style.top) || 0, 4, Math.max(4, maxY));
+      setPiecePosition(piece, x, y);
+    }
+
+    function setPiecePosition(piece, x, y) {
+      piece.el.style.left = x + "px";
+      piece.el.style.top = y + "px";
+    }
+
+    function trySnapToAnyAvailableSlot(piece, pieceCenterX, pieceCenterY, boardRect, threshold) {
+      let bestSlot = null;
+      let bestDist = Infinity;
+      const occupied = getOccupiedSlotIds(piece.id);
+
+      for (const slot of state.slots) {
+        if (occupied.has(slot.id)) continue;
+        const cx = boardRect.left + slot.x + state.pieceW / 2;
+        const cy = boardRect.top + slot.y + state.pieceH / 2;
+        const dist = Math.hypot(pieceCenterX - cx, pieceCenterY - cy);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestSlot = slot;
+        }
+      }
+
+      if (!bestSlot || bestDist > threshold * 0.95) return false;
+      boardEl.appendChild(piece.el);
+      piece.el.classList.add("misplaced");
+      piece.el.style.zIndex = "3";
+      setPiecePosition(piece, bestSlot.x - state.tabSize, bestSlot.y - state.tabSize);
+      piece.snappedSlotId = bestSlot.id;
+      return true;
+    }
+
+    function getOccupiedSlotIds(excludePieceId) {
+      const set = new Set();
+      for (const p of state.pieces) {
+        if (p.id === excludePieceId) continue;
+        if (p.locked || p.snappedSlotId !== null) {
+          set.add(p.locked ? p.target.id : p.snappedSlotId);
+        }
+      }
+      return set;
+    }
+
+    function updateStatus() {
+      progressTextEl.textContent = `Собрано: ${state.solvedCount} / ${state.pieceCount}`;
+      if (state.solvedCount < state.pieceCount) {
+        statusTextEl.innerHTML = `<span class="sparkle">${state.currentAnimal.emoji}</span> Собери ${state.currentAnimal.name.toLowerCase()}!`;
+      }
+    }
+
+    function registerAnimalCompletion(animalId) {
+      if (!state.completedAnimals.includes(animalId)) {
+        state.completedAnimals.push(animalId);
+      }
+      return state.completedAnimals.length >= animals.length;
+    }
+
+    function saveProgress(markFinished = false) {
+      const data = {
+        animalId: state.currentAnimal.id,
+        difficulty: state.difficulty,
+        poseId: state.currentPoseId,
+        solvedCount: state.solvedCount,
+        started: state.started,
+        completedAnimals: state.completedAnimals,
+        finished: markFinished,
+        pieces: state.pieces.map(p => ({
+          id: p.id,
+          left: parseFloat(p.el.style.left) || 0,
+          top: parseFloat(p.el.style.top) || 0,
+          locked: p.locked,
+          snappedSlotId: p.snappedSlotId
+        }))
+      };
+      localStorage.setItem(PUZZLE_SAVE_KEY, JSON.stringify(data));
+    }
+
+    function hasPose(animal, poseId) {
+      return animal.poses.some(p => p.id === poseId);
+    }
+
+    function getRandomPoseId(animal) {
+      const idx = Math.floor(Math.random() * animal.poses.length);
+      return animal.poses[idx].id;
+    }
+
+    function getPoseImage(animal, poseId) {
+      const found = animal.poses.find(p => p.id === poseId);
+      return found ? found.image : animal.poses[0].image;
+    }
+
+    function restoreProgress() {
+      const raw = localStorage.getItem(PUZZLE_SAVE_KEY);
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        const animal = animals.find(a => a.id === data.animalId);
+        if (animal) state.currentAnimal = animal;
+        if (layouts[data.difficulty]) state.difficulty = Number(data.difficulty);
+        if (animal && hasPose(animal, data.poseId)) {
+          state.currentPoseId = data.poseId;
+          state.currentImage = getPoseImage(animal, data.poseId);
+        }
+        state.started = Boolean(data.started);
+        if (Array.isArray(data.completedAnimals)) {
+          const valid = new Set(animals.map(a => a.id));
+          state.completedAnimals = data.completedAnimals.filter(id => valid.has(id));
+        }
+      } catch (e) {
+        localStorage.removeItem(PUZZLE_SAVE_KEY);
+      }
+    }
+
+    function readSavedGameState() {
+      const raw = localStorage.getItem(PUZZLE_SAVE_KEY);
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function restorePieces(saved) {
+      const byId = new Map(saved.pieces.map(p => [p.id, p]));
+      saved.pieces.forEach(savedPiece => {
+        const piece = state.pieces.find(p => p.id === savedPiece.id);
+        if (!piece) return;
+
+        if (savedPiece.locked) {
+          boardEl.appendChild(piece.el);
+          piece.locked = true;
+          piece.el.dataset.locked = "true";
+          piece.el.classList.add("locked");
+          piece.el.style.zIndex = "2";
+          applyPieceVisual(piece.el, piece.target, piece.shape, true);
+          setPiecePosition(piece, piece.target.x - state.tabSize, piece.target.y - state.tabSize);
+          piece.snappedSlotId = piece.target.id;
+          state.solvedCount += 1;
+        } else {
+          const x = Number(savedPiece.left) || 0;
+          const y = Number(savedPiece.top) || 0;
+          piece.snappedSlotId = Number.isInteger(savedPiece.snappedSlotId) ? savedPiece.snappedSlotId : null;
+          if (piece.snappedSlotId !== null) {
+            boardEl.appendChild(piece.el);
+            piece.el.classList.add("misplaced");
+            piece.el.style.zIndex = "3";
+          }
+          setPiecePosition(piece, x, y);
+        }
+      });
+
+      const missing = state.pieces.filter(p => !byId.has(p.id));
+      if (missing.length) {
+        missing.forEach(p => setPiecePosition(p, 8, 8));
+      }
+
+      if (state.solvedCount === state.pieceCount) {
+        statusTextEl.innerHTML = `<span class="sparkle">🌟</span> Ура! ${state.currentAnimal.name} собран!`;
+      }
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function clamp(v, min, max) {
+      return Math.min(max, Math.max(min, v));
+    }
+
+    function generatePieceShapes() {
+      const shapes = [];
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const i = r * state.cols + c;
+          const top = r === 0
+            ? createFlatEdge()
+            : mirrorEdge(shapes[(r - 1) * state.cols + c].bottom);
+          const left = c === 0
+            ? createFlatEdge()
+            : mirrorEdge(shapes[r * state.cols + (c - 1)].right);
+          const right = c === state.cols - 1 ? createFlatEdge() : createRandomEdge();
+          const bottom = r === state.rows - 1 ? createFlatEdge() : createRandomEdge();
+          shapes[i] = { top, right, bottom, left };
+        }
+      }
+      return shapes;
+    }
+
+    function createFlatEdge() {
+      return { dir: 0, profile: null };
+    }
+
+    function createRandomEdge() {
+      const start = randomRange(0.23, 0.32);
+      const width = randomRange(0.30, 0.40);
+      const end = Math.min(0.80, start + width);
+      const profile = {
+        start,
+        end,
+        peak: clamp((start + end) / 2 + randomRange(-0.02, 0.02), start + 0.08, end - 0.08),
+        depth: randomRange(0.72, 1.08),
+        neck: randomRange(0.06, 0.12),
+        shoulder: randomRange(0.05, 0.10)
+      };
+      return {
+        dir: Math.random() < 0.5 ? -1 : 1,
+        profile
+      };
+    }
+
+    function mirrorEdge(edge) {
+      if (!edge || edge.dir === 0) return createFlatEdge();
+      return {
+        dir: -edge.dir,
+        profile: reverseEdgeProfile(edge.profile)
+      };
+    }
+
+    function reverseEdgeProfile(profile) {
+      if (!profile) return null;
+      return {
+        start: 1 - profile.end,
+        end: 1 - profile.start,
+        peak: 1 - profile.peak,
+        depth: profile.depth,
+        neck: profile.neck,
+        shoulder: profile.shoulder
+      };
+    }
+
+    function randomRange(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function applyPieceVisual(pieceEl, targetSlot, shape, locked = false) {
+      const path = makeJigsawPath(state.pieceW, state.pieceH, state.tabSize, shape);
+      const maskUrl = makePieceMaskSvg(path);
+      const overlayUrl = makePieceOverlaySvg(path, locked);
+      const posX = -targetSlot.x + state.tabSize;
+      const posY = -targetSlot.y + state.tabSize;
+      const boardW = state.pieceW * state.cols;
+      const boardH = state.pieceH * state.rows;
+
+      pieceEl.style.backgroundImage = `url("${overlayUrl}"), url("${state.currentImage}")`;
+      pieceEl.style.backgroundSize = `100% 100%, ${boardW}px ${boardH}px`;
+      pieceEl.style.backgroundPosition = `0 0, ${posX}px ${posY}px`;
+      pieceEl.style.backgroundRepeat = "no-repeat, no-repeat";
+      pieceEl.style.maskImage = `url("${maskUrl}")`;
+      pieceEl.style.webkitMaskImage = `url("${maskUrl}")`;
+      pieceEl.style.maskSize = "100% 100%";
+      pieceEl.style.webkitMaskSize = "100% 100%";
+      pieceEl.style.maskRepeat = "no-repeat";
+      pieceEl.style.webkitMaskRepeat = "no-repeat";
+    }
+
+    function makePieceMaskSvg(path) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${state.pieceOuterW}" height="${state.pieceOuterH}" viewBox="0 0 ${state.pieceOuterW} ${state.pieceOuterH}">
+          <path d="${path}" fill="white" />
+        </svg>
+      `;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function makePieceOverlaySvg(path, locked) {
+      const lightStroke = locked ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.5)";
+      const lightWidth = locked ? 2.8 : 1.4;
+      const softGlow = locked ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.16)";
+      const shadowStroke = locked ? "rgba(35,78,116,0.5)" : "rgba(61,98,136,0.35)";
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${state.pieceOuterW}" height="${state.pieceOuterH}" viewBox="0 0 ${state.pieceOuterW} ${state.pieceOuterH}">
+          <path d="${path}" fill="none" stroke="${softGlow}" stroke-width="6" />
+          <path d="${path}" fill="none" stroke="${lightStroke}" stroke-width="${lightWidth}" />
+          <path d="${path}" fill="none" stroke="${shadowStroke}" stroke-width="1.2" />
+        </svg>
+      `;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function makeJigsawPath(w, h, tab, shape) {
+      const x = tab;
+      const y = tab;
+      const p = [`M ${x} ${y}`];
+
+      appendHorizontalEdge(p, x, y, w, shape.top, -1, tab);
+      appendVerticalEdge(p, x + w, y, h, shape.right, 1, tab);
+      appendHorizontalEdge(p, x + w, y + h, -w, shape.bottom, 1, tab);
+      appendVerticalEdge(p, x, y + h, -h, shape.left, -1, tab);
+      p.push("Z");
+      return p.join(" ");
+    }
+
+    function appendHorizontalEdge(pathParts, sx, sy, len, edge, outwardSign, depth) {
+      const dir = Math.sign(len);
+      const absLen = Math.abs(len);
+      const ex = sx + len;
+      if (!edge || edge.dir === 0 || !edge.profile) {
+        pathParts.push(`L ${ex} ${sy}`);
+        return;
+      }
+      const { start, end, peak, depth: depthMul, neck, shoulder } = edge.profile;
+      const out = outwardSign * edge.dir * depth * depthMul;
+      const p1 = sx + dir * absLen * start;
+      const p2 = sx + dir * absLen * end;
+      const c = sx + dir * absLen * peak;
+      const in1 = c - dir * absLen * neck;
+      const in2 = c + dir * absLen * neck;
+      const s1 = sx + dir * absLen * (start + shoulder);
+      const s2 = sx + dir * absLen * (end - shoulder);
+      pathParts.push(`L ${p1} ${sy}`);
+      pathParts.push(`C ${s1} ${sy}, ${in1} ${sy + out}, ${c} ${sy + out}`);
+      pathParts.push(`C ${in2} ${sy + out}, ${s2} ${sy}, ${p2} ${sy}`);
+      pathParts.push(`L ${ex} ${sy}`);
+    }
+
+    function appendVerticalEdge(pathParts, sx, sy, len, edge, outwardSign, depth) {
+      const dir = Math.sign(len);
+      const absLen = Math.abs(len);
+      const ey = sy + len;
+      if (!edge || edge.dir === 0 || !edge.profile) {
+        pathParts.push(`L ${sx} ${ey}`);
+        return;
+      }
+      const { start, end, peak, depth: depthMul, neck, shoulder } = edge.profile;
+      const out = outwardSign * edge.dir * depth * depthMul;
+      const p1 = sy + dir * absLen * start;
+      const p2 = sy + dir * absLen * end;
+      const c = sy + dir * absLen * peak;
+      const in1 = c - dir * absLen * neck;
+      const in2 = c + dir * absLen * neck;
+      const s1 = sy + dir * absLen * (start + shoulder);
+      const s2 = sy + dir * absLen * (end - shoulder);
+      pathParts.push(`L ${sx} ${p1}`);
+      pathParts.push(`C ${sx} ${s1}, ${sx + out} ${in1}, ${sx + out} ${c}`);
+      pathParts.push(`C ${sx + out} ${in2}, ${sx} ${s2}, ${sx} ${p2}`);
+      pathParts.push(`L ${sx} ${ey}`);
+    }
+
+    let audioCtx = null;
+
+    function unlockAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function beep(freq, duration = 0.12, type = "sine", gainValue = 0.06, delay = 0) {
+      if (!audioCtx) return;
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(gainValue, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + duration);
+    }
+
+    function playSuccessSound() {
+      beep(740, 0.1, "triangle", 0.08);
+      beep(920, 0.12, "triangle", 0.07, 0.08);
+    }
+
+    function playCompleteSound() {
+      const notes = [520, 660, 780, 1040];
+      notes.forEach((n, i) => beep(n, 0.18, "sine", 0.09, i * 0.08));
+    }
+
+    function playGrandFanfare() {
+      const trumpetA = [523.25, 659.25, 783.99, 1046.5];
+      const trumpetB = [392.0, 523.25, 659.25, 783.99];
+      trumpetA.forEach((n, i) => beep(n, 0.2, "sawtooth", 0.08, i * 0.12));
+      trumpetB.forEach((n, i) => beep(n, 0.22, "triangle", 0.06, 0.05 + i * 0.12));
+      [1174.66, 1318.51, 1567.98].forEach((n, i) => beep(n, 0.16, "square", 0.04, 0.64 + i * 0.1));
+    }
+
+    function playAnimalSound(pattern) {
+      pattern.forEach((n, i) => beep(n, 0.22, "square", 0.05, i * 0.16));
+    }
+
+    function makeAnimalPoseSet(config) {
+      return [
+        { id: "stand", image: makeAnimalSvg({ ...config, pose: "stand" }) },
+        { id: "sit", image: makeAnimalSvg({ ...config, pose: "sit" }) },
+        { id: "run", image: makeAnimalSvg({ ...config, pose: "run" }) }
+      ];
+    }
+
+    function makeAnimalSvg({ body, ear, bg1, bg2, eye, extra, shape, pose = "stand" }) {
+      let detail = "";
+      const poseTransform = pose === "sit"
+        ? "translate(-10 22) scale(0.95 0.92)"
+        : pose === "run"
+          ? "translate(10 -8) rotate(-5 255 300)"
+          : "translate(0 0)";
+
+      if (shape === "cat") {
+        const legTop = pose === "sit" ? 404 : pose === "run" ? 378 : 386;
+        const tail = pose === "run"
+          ? `<path d="M112,302 C74,238 130,196 170,210" stroke="${ear}" stroke-width="14" fill="none" stroke-linecap="round" />`
+          : `<path d="M112,322 C70,284 76,226 124,212" stroke="${ear}" stroke-width="14" fill="none" stroke-linecap="round" />`;
+        detail = `
+          <g transform="${poseTransform}">
+            <ellipse cx="250" cy="320" rx="145" ry="98" fill="${body}" />
+            <ellipse cx="${pose === "run" ? 350 : 338}" cy="${pose === "run" ? 240 : 250}" rx="78" ry="66" fill="${body}" />
+            <polygon points="300,205 318,155 342,203" fill="${ear}" />
+            <polygon points="362,204 385,150 402,210" fill="${ear}" />
+            <ellipse cx="333" cy="246" rx="10" ry="13" fill="${eye}" />
+            <ellipse cx="372" cy="242" rx="10" ry="13" fill="${eye}" />
+            <ellipse cx="352" cy="270" rx="16" ry="11" fill="${extra}" />
+            <rect x="145" y="${legTop}" width="34" height="72" rx="14" fill="${body}" />
+            <rect x="206" y="${pose === "run" ? legTop + 8 : legTop}" width="34" height="72" rx="14" fill="${body}" />
+            <rect x="272" y="${pose === "run" ? legTop + 8 : legTop}" width="34" height="72" rx="14" fill="${body}" />
+            <rect x="333" y="${legTop}" width="34" height="72" rx="14" fill="${body}" />
+            ${tail}
+            <circle cx="124" cy="212" r="12" fill="${ear}" />
+          </g>
+        `;
+      } else if (shape === "dog") {
+        const legTop = pose === "sit" ? 404 : pose === "run" ? 376 : 386;
+        detail = `
+          <g transform="${poseTransform}">
+            <ellipse cx="250" cy="326" rx="152" ry="100" fill="${body}" />
+            <ellipse cx="${pose === "run" ? 365 : 355}" cy="${pose === "run" ? 246 : 255}" rx="82" ry="68" fill="${body}" />
+            <ellipse cx="315" cy="212" rx="24" ry="46" fill="${ear}" />
+            <ellipse cx="392" cy="208" rx="24" ry="50" fill="${ear}" />
+            <ellipse cx="335" cy="250" rx="10" ry="12" fill="${eye}" />
+            <ellipse cx="373" cy="246" rx="10" ry="12" fill="${eye}" />
+            <ellipse cx="355" cy="277" rx="18" ry="12" fill="${extra}" />
+            <circle cx="355" cy="268" r="8" fill="#1f2a36" />
+            <rect x="132" y="${legTop}" width="36" height="72" rx="14" fill="${body}" />
+            <rect x="196" y="${pose === "run" ? legTop + 10 : legTop}" width="36" height="72" rx="14" fill="${body}" />
+            <rect x="265" y="${pose === "run" ? legTop + 10 : legTop}" width="36" height="72" rx="14" fill="${body}" />
+            <rect x="329" y="${legTop}" width="36" height="72" rx="14" fill="${body}" />
+            <path d="M106,296 C64,286 54,226 100,202" stroke="${ear}" stroke-width="14" fill="none" stroke-linecap="round" />
+          </g>
+        `;
+      } else if (shape === "elephant") {
+        const legTop = pose === "sit" ? 402 : pose === "run" ? 378 : 384;
+        detail = `
+          <g transform="${poseTransform}">
+            <ellipse cx="245" cy="322" rx="150" ry="104" fill="${body}" />
+            <ellipse cx="${pose === "run" ? 358 : 346}" cy="${pose === "run" ? 246 : 255}" rx="78" ry="68" fill="${body}" />
+            <ellipse cx="304" cy="252" rx="44" ry="54" fill="${ear}" />
+            <path d="M386,266 C421,286 425,333 388,356 C372,368 350,360 350,340 C350,326 362,315 375,314" fill="none" stroke="${body}" stroke-width="28" stroke-linecap="round"/>
+            <ellipse cx="330" cy="250" rx="9" ry="11" fill="${eye}" />
+            <ellipse cx="360" cy="247" rx="9" ry="11" fill="${eye}" />
+            <rect x="126" y="${legTop}" width="38" height="76" rx="15" fill="${body}" />
+            <rect x="193" y="${pose === "run" ? legTop + 10 : legTop}" width="38" height="76" rx="15" fill="${body}" />
+            <rect x="265" y="${pose === "run" ? legTop + 10 : legTop}" width="38" height="76" rx="15" fill="${body}" />
+            <rect x="332" y="${legTop}" width="38" height="76" rx="15" fill="${body}" />
+            <path d="M100,304 C70,282 74,236 112,220" stroke="${body}" stroke-width="10" fill="none" stroke-linecap="round" />
+          </g>
+        `;
+      } else if (shape === "giraffe") {
+        const legTop = pose === "sit" ? 408 : pose === "run" ? 382 : 390;
+        detail = `
+          <g transform="${poseTransform}">
+            <ellipse cx="228" cy="340" rx="126" ry="94" fill="${body}" />
+            <rect x="272" y="${pose === "sit" ? 168 : 150}" width="52" height="170" rx="26" fill="${body}" />
+            <ellipse cx="328" cy="${pose === "run" ? 162 : 172}" rx="64" ry="52" fill="${body}" />
+            <rect x="304" y="90" width="14" height="34" rx="7" fill="${extra}" />
+            <rect x="344" y="88" width="14" height="34" rx="7" fill="${extra}" />
+            <circle cx="315" cy="168" r="8" fill="${eye}" />
+            <circle cx="343" cy="165" r="8" fill="${eye}" />
+            <rect x="130" y="${legTop}" width="28" height="74" rx="12" fill="${body}" />
+            <rect x="184" y="${pose === "run" ? legTop + 10 : legTop}" width="28" height="74" rx="12" fill="${body}" />
+            <rect x="238" y="${pose === "run" ? legTop + 10 : legTop}" width="28" height="74" rx="12" fill="${body}" />
+            <rect x="292" y="${legTop}" width="28" height="74" rx="12" fill="${body}" />
+            <circle cx="176" cy="312" r="16" fill="${extra}" />
+            <circle cx="226" cy="286" r="18" fill="${extra}" />
+            <circle cx="264" cy="334" r="14" fill="${extra}" />
+            <circle cx="314" cy="244" r="14" fill="${extra}" />
+            <path d="M104,304 C70,278 82,230 122,220" stroke="${extra}" stroke-width="10" fill="none" stroke-linecap="round" />
+          </g>
+        `;
+      } else {
+        const legTop = pose === "sit" ? 406 : pose === "run" ? 382 : 390;
+        detail = `
+          <g transform="${poseTransform}">
+            <ellipse cx="252" cy="336" rx="142" ry="96" fill="${body}" />
+            <ellipse cx="${pose === "run" ? 360 : 350}" cy="${pose === "run" ? 256 : 266}" rx="74" ry="62" fill="${body}" />
+            <ellipse cx="328" cy="178" rx="22" ry="70" fill="${body}" />
+            <ellipse cx="370" cy="178" rx="22" ry="70" fill="${body}" />
+            <ellipse cx="328" cy="182" rx="11" ry="46" fill="${ear}" />
+            <ellipse cx="370" cy="182" rx="11" ry="46" fill="${ear}" />
+            <ellipse cx="336" cy="262" rx="9" ry="11" fill="${eye}" />
+            <ellipse cx="365" cy="259" rx="9" ry="11" fill="${eye}" />
+            <ellipse cx="352" cy="289" rx="18" ry="12" fill="${extra}" />
+            <rect x="132" y="${legTop}" width="32" height="72" rx="13" fill="${body}" />
+            <rect x="191" y="${pose === "run" ? legTop + 10 : legTop}" width="32" height="72" rx="13" fill="${body}" />
+            <rect x="254" y="${pose === "run" ? legTop + 10 : legTop}" width="32" height="72" rx="13" fill="${body}" />
+            <rect x="313" y="${legTop}" width="32" height="72" rx="13" fill="${body}" />
+            <circle cx="114" cy="360" r="18" fill="${body}" />
+          </g>
+        `;
+      }
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="510" height="510" viewBox="0 0 510 510">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="${bg1}" />
+              <stop offset="1" stop-color="${bg2}" />
+            </linearGradient>
+          </defs>
+          <rect width="510" height="510" rx="38" fill="url(#bg)" />
+          <circle cx="90" cy="90" r="32" fill="rgba(255,255,255,.45)"/>
+          <circle cx="420" cy="110" r="26" fill="rgba(255,255,255,.4)"/>
+          <circle cx="430" cy="420" r="42" fill="rgba(255,255,255,.35)"/>
+          ${detail}
+        </svg>
+      `;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+  </script>
+</body>
+</html>
